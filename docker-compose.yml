@@ -1,0 +1,16 @@
+# Optional: runs MongoDB on your own computer. Start it with: docker compose up -d
+# It runs as a one-member replica set because MongoDB only allows transactions on replica sets.
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: ["fba-data:/data/db"]
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval \"try{rs.status().ok}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok}\""]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+volumes:
+  fba-data:

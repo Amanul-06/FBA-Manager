@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+
+@theme {
+  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-canvas: #f3f5f4;
+  --color-surface: #ffffff;
+  --color-ink: #17211f;
+  --color-soft: #57645f;
+  --color-line: #dce2df;
+  --color-line-strong: #b9c4bf;
+  --color-wash: #eef2f0;
+  --color-brand: #0d6361;
+  --color-brand-dark: #094b4a;
+  --color-brand-wash: #e2f0ee;
+  --color-side: #113433;
+  --color-good: #14692b;
+  --color-good-wash: #e4f3e6;
+  --color-bad: #b3261e;
+  --color-bad-wash: #fbe9e7;
+  --color-warn: #845200;
+  --color-warn-wash: #fdf1d8;
+  --color-note: #1f5a99;
+  --color-note-wash: #e6effa;
+}
+
+@layer base {
+  html { font-size: 15px; }
+  body { @apply bg-canvas text-ink font-sans antialiased; }
+  button:not(:disabled), [role="button"], select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  input[type="number"]::-webkit-inner-spin-button { display: none; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+}
+@utility num { font-variant-numeric: tabular-nums; }
