@@ -10,8 +10,10 @@ declare global { namespace Express { interface Request { user?: Actor & { email:
 
 export const COOKIE = "fba_session";
 const DAYS = 14;
+/** Vercel always serves over https. */
+export const SECURE = process.env.COOKIE_SECURE === "true" || Boolean(process.env.VERCEL);
 const hash = (t: string) => createHash("sha256").update(t).digest("hex");
-const cookieOptions = () => ({ httpOnly: true, sameSite: "strict" as const, secure: process.env.COOKIE_SECURE === "true", path: "/" });
+const cookieOptions = () => ({ httpOnly: true, sameSite: "strict" as const, secure: SECURE, path: "/" });
 
 export const hashPassword = (p: string) => bcrypt.hash(p, 12);
 export const checkPassword = (p: string, h: string) => bcrypt.compare(p, h);

@@ -1,4 +1,5 @@
 /** Whole-app checks over HTTP: login, roles, sample data, exports, imports, backup and restore. */
+import { gzipSync } from "node:zlib";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -17,7 +18,12 @@ beforeAll(async () => {
   await wipe();
   server = createApp().listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
-  const r = await call("/auth/setup", { body: { name: "Owner", email: "Owner@Example.com", password: "a-long-password", demo: true } });
+  process.env.SETUP_CODE = "only-the-owner-knows";
+  const owner = { name: "Owner", email: "Owner@Example.com", password: "a-long-password", demo: true };
+  expect(await (await call("/auth/status")).json()).toEqual({ needsSetup: true, needsCode: true });
+  expect((await call("/auth/setup", { body: owner })).status).toBe(403);
+  expect((await call("/auth/setup", { body: { ...owner, code: "a guess" } })).status).toBe(403);
+  const r = await call("/auth/setup", { body: { ...owner, code: "only-the-owner-knows" } });
   expect(r.status).toBe(201);
   cookie = r.headers.get("set-cookie")!.split(";")[0]!;
 }, 120_000);
@@ -26,7 +32,7 @@ afterAll(async () => { server?.close(); await close(); });
 describe("access", () => {
   it("blocks visitors, closes setup, and rejects a wrong password", async () => {
     expect((await call("/orders", { as: "" })).status).toBe(401);
-    expect((await call("/auth/setup", { body: { name: "X", email: "x@example.com", password: "a-long-password" } })).status).toBe(409);
+    expect((await call("/auth/setup", { body: { name: "X", email: "x@example.com", password: "a-long-password", code: "only-the-owner-knows" } })).status).toBe(409);
     expect((await call("/auth/login", { body: { email: "owner@example.com", password: "nope" } })).status).toBe(401);
     expect((await call("/auth/login", { body: { email: "owner@example.com", password: "a-long-password" } })).status).toBe(200);
   });
@@ -101,6 +107,8 @@ describe("backup", () => {
     expect(await (await call("/orders")).json()).toEqual([]);
     expect((await call("/backup/restore", { form: file("x.json", "{}", { confirm: "RESTORE" }) })).status).toBe(400);
     expect((await call("/backup/restore", { form: file("b.json", text, { confirm: "RESTORE" }) })).status).toBe(204);
+    const packed = new FormData(); packed.set("confirm", "RESTORE"); packed.set("file", new Blob([gzipSync(text)]), "b.json");
+    expect((await call("/backup/restore", { form: packed })).status).toBe(204);
     expect(await (await call("/pnl")).text()).toBe(pnl);
     expect(JSON.parse(await (await call("/inventory")).text()).byVariant).toEqual(JSON.parse(inv).byVariant);
     const snaps: any[] = (await (await call("/snapshots")).json()) as any[];

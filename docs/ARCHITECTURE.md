@@ -13,6 +13,7 @@ client (React)  ──/api──>  routes ──> services ──> MongoDB
 | `server/src/services` | Checks and saves changes, builds screens' data, reports, import, backup |
 | `server/src/routes` | Web addresses, sign-in and permission checks |
 | `server/src/db` | Collections, connection, loading |
+| `api/index.ts`, `vercel.json` | Runs the same server on Vercel |
 | `client/src/features` | One folder per screen |
 | `client/src/components` | Shared table, form, chart and dialog parts |
 | `server/tests` | Automated tests |

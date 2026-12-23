@@ -26,8 +26,10 @@ export const User = model("User", "users", {
 export const Session = model("Session", "sessions", { tokenHash: { ...text, unique: true }, userId: text, expiresAt: { type: Date, required: true } },
   [[{ expiresAt: 1 }, { expireAfterSeconds: 0 }]]);
 export const Setting = model("Setting", "settings", { value: Schema.Types.Mixed });
+/** Failed sign-ins per address. Kept in the database so the limit holds when several copies of the server run. */
+export const LoginLimit = model("LoginLimit", "loginLimits", { hits: { type: Number, required: true }, resetAt: { type: Date, required: true } }, [[{ resetAt: 1 }, { expireAfterSeconds: 0 }]]);
 /** Touched by every write transaction so stock, numbering and money changes run one at a time. */
-export const Lock = model("Lock", "locks", { n: { type: Number, default: 0 } });
+export const Lock = model("Lock", "locks", { n: { type: Number, default: 0 }, schema: String });
 
 export const Product = model("Product", "products", { name: { ...text, unique: true }, description: textOrNull, archivedAt: { type: Date, default: null } });
 export const Variant = model("Variant", "variants", {
@@ -119,4 +121,4 @@ export const BUSINESS_MODELS = {
   reimbursements: Reimbursement, expenses: Expense, taxRecords: TaxRecord, stockAdjustments: Adjustment,
   inventoryTransactions: InventoryTxn, activityLogs: Activity,
 } as const;
-export const ALL_MODELS = [User, Session, Lock, Snapshot, ...Object.values(BUSINESS_MODELS)];
+export const ALL_MODELS = [User, Session, LoginLimit, Lock, Snapshot, ...Object.values(BUSINESS_MODELS)];

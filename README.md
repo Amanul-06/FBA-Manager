@@ -2,7 +2,7 @@
 
 Runs an Amazon FBA business: products, Alibaba purchases, dispatches, stock, orders, returns, reimbursements, settlements with the seller account holder, expenses, GST and profit.
 
-It runs on your own computer and keeps its data in your own MongoDB database.
+It runs on your own computer or on Vercel, and keeps its data in your own MongoDB database.
 
 ## Install
 
@@ -56,6 +56,10 @@ After this, `npm start` is all you need each day.
 
 The planned mix of 50 units (AIR-11: 20, AIR-13: 7, PRO-11: 10, PRO-13: 13) is in the sample data. It is ordinary product data, so change it as you like.
 
+## Put it online with Vercel
+
+Follow [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md). You can use the same database from your computer and from Vercel.
+
 ## Commands
 
 | Command | What it does |
@@ -87,7 +91,6 @@ The planned mix of 50 units (AIR-11: 20, AIR-13: 7, PRO-11: 10, PRO-13: 13) is i
 - **No GST filing.** The Tax page is a record for your accountant.
 - **Estimated fees are only as good as the rates you enter.** They are labelled until you enter the actual fee.
 - **One currency.** Changing it changes the symbol and converts nothing.
-- **Local use.** To put it on the internet, serve it over HTTPS and set `COOKIE_SECURE=true`.
 - **One owner login.** The server already checks Manager and Viewer roles, but there is no screen for adding people yet.
 
 ## More

@@ -37,9 +37,10 @@ export async function readSnapshot(id: string): Promise<Backup> {
   return JSON.parse(gunzipSync(s.data).toString("utf8"));
 }
 
-export function parseBackup(text: string): Backup {
+/** Accepts the downloaded file as it is, or compressed by the browser to fit upload limits. */
+export function parseBackup(file: Buffer): Backup {
   let b: any;
-  try { b = JSON.parse(text); } catch { throw badRequest("This file is not a backup from this app."); }
+  try { b = JSON.parse((file[0] === 0x1f && file[1] === 0x8b ? gunzipSync(file, { maxOutputLength: 300 * 1024 * 1024 }) : file).toString("utf8")); } catch { throw badRequest("This file is not a backup from this app."); }
   if (b?.format !== FORMAT || typeof b.data !== "object" || b.data === null) throw badRequest("This file is not a backup from this app.");
   if (b.version !== 1) throw badRequest("This backup was made by a newer version of the app.");
   for (const name of Object.keys(BUSINESS_MODELS)) if (!Array.isArray(b.data[name])) throw badRequest(`The backup is incomplete: "${name}" is missing.`);

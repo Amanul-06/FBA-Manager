@@ -15,7 +15,7 @@ export function DataSafety() {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState("");
   const get = async (path: string) => { setBusy(path); try { await download(path); } catch (e) { toast.error((e as Error).message); } finally { setBusy(""); } };
-  const upload = useChange((f: File) => { const b = new FormData(); b.set("confirm", "RESTORE"); b.set("file", f); return api.post("/backup/restore", b); }, "Backup restored");
+  const upload = useChange(async (f: File) => { const b = new FormData(); b.set("confirm", "RESTORE"); b.set("file", await new Response(f.stream().pipeThrough(new CompressionStream("gzip"))).blob(), f.name); return api.post("/backup/restore", b); }, "Backup restored");
   const back = useChange((id: string) => api.post(`/snapshots/${id}/restore`, { confirm: "RESTORE" }), "Your data is back to that snapshot");
   const snap = useChange(() => api.post("/snapshots"), "Snapshot saved");
   const clear = useChange(() => api.post("/clear", { confirm: "DELETE" }), "All business data cleared");

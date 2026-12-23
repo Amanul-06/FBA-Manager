@@ -39,7 +39,7 @@ r.get("/export-all.xlsx", async (_req, res) => {
 r.post("/backup/restore", upload.single("file"), async (req, res) => {
   if (!req.file) throw badRequest("Choose a backup file first.");
   if (req.body?.confirm !== "RESTORE") throw badRequest("Type RESTORE to confirm.");
-  await B.restore(req.user!, B.parseBackup(req.file.buffer.toString("utf8")), req.file.originalname);
+  await B.restore(req.user!, B.parseBackup(req.file.buffer), req.file.originalname);
   res.status(204).end();
 });
 r.get("/snapshots", async (_req, res) => { res.json(await B.listSnapshots()); });

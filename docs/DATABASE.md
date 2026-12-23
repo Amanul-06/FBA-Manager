@@ -9,6 +9,7 @@ MongoDB. The schema and indexes are defined in `server/src/db/models.ts` and cre
 | Collection | Holds | Unique or indexed |
 | --- | --- | --- |
 | `users`, `sessions` | Accounts (hashed passwords) and logins (hashed tokens, expire by themselves) | email, token |
+| `loginLimits` | Failed sign-ins per address, for 15 minutes | |
 | `settings` | Business settings | |
 | `products` | Product names | name |
 | `variants` | SKU, price, fee rates, GST rate, reorder level | SKU, product |
